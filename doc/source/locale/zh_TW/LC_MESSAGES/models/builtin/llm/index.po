@@ -855,3 +855,15 @@ msgid ""
 "Kimi K3.1 Pro is a multimodal mixture-of-experts model post-trained from Kimi"
 " K3 with a one-million-token context window."
 msgstr "Kimi K3.1 Pro 是以 Kimi K3 為基礎進行後訓練的多模態混合專家模型，支援 100 萬個 token 的上下文視窗。"
+
+#: doc/source/models/builtin/llm/index.rst
+msgid ":ref:`glm-5.4 <models_llm_glm-5.4>`"
+msgstr ":ref:`glm-5.4 <models_llm_glm-5.4>`"
+
+#: doc/source/models/builtin/llm/index.rst
+msgid "GLM-5.4 is a multimodal Loop Transformer for reasoning, coding and agentic tasks."
+msgstr ""
+
+#: doc/source/models/builtin/llm/index.rst
+msgid "chat, vision, tools, reasoning"
+msgstr ""

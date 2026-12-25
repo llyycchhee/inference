@@ -11,6 +11,29 @@
 - **Description:** {{ model_description }}
 
 {% set qwen4_mlx = [] -%}
+{% if model_name == "glm-5.4" -%}
+Runtime requirements
+^^^^^^^^^^^^^^^^^^^^
+
+The model virtual environment installs source revisions from
+`vLLM PR 77220 <https://github.com/vllm-project/vllm/pull/77220>`__ and
+`SGLang PR 60922 <https://github.com/sgl-project/sglang/pull/60922>`__
+for the selected engine. These are development builds. Allow access to GitHub
+and install Git and the CUDA build toolchain before launching.
+
+If the worker already runs a compatible build such as
+``vllm/vllm-openai:glm54`` or ``lmsysorg/sglang:glm-5.4``, install
+``qwen-omni-utils`` for vLLM or ``qwen-vl-utils!=0.0.9`` for SGLang and pass
+``--disable-virtual-env`` to ``xinference launch``. Xinference checks for
+``GlmLoopForConditionalGeneration`` in the engine registry. See the
+`vLLM recipe <https://recipes.vllm.ai/zai-org/GLM-5.4>`__ and
+`SGLang recipe <https://docs.sglang.io/cookbook/autoregressive/GLM/GLM-5.4>`__
+for hardware and installation instructions.
+
+Choose ``pytorch`` with ``none`` for BF16, or ``fp8`` with ``FP8`` or ``MXFP8``
+for the corresponding quantized checkpoint.
+
+{% endif -%}
 {% if model_name == "qwen4-35b-a3b" %}
 {% set qwen4_mlx = model_specs | selectattr('model_format', 'equalto', 'mlx') | selectattr('model_src.modelscope', 'defined') | list %}
 Runtime requirements

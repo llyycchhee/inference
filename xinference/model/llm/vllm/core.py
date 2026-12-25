@@ -316,6 +316,18 @@ def _virtual_env_allows_missing_vllm() -> bool:
     return virtual_env_allows_missing_engine()
 
 
+def _glm54_runtime_error() -> Optional[str]:
+    # Day-zero images can carry a version older than the public release.
+    try:
+        from vllm import ModelRegistry
+
+        if "GlmLoopForConditionalGeneration" in ModelRegistry.get_supported_archs():
+            return None
+    except (ImportError, OSError, AttributeError):
+        pass
+    return "GLM-5.4 requires a vLLM build with GlmLoopForConditionalGeneration"
+
+
 def _qwen4_runtime_error() -> Optional[str]:
     try:
         from vllm import ModelRegistry
@@ -3248,6 +3260,7 @@ class VLLMModel(WeightCachedModel, LLM):
                 "DeepseekV3ForCausalLM",
                 "DeepseekV32ForCausalLM",
                 "GlmMoeDsaForCausalLM",
+                "GlmLoopForConditionalGeneration",
             )
         )
         # The V4.1 and Qwen4 sparse layouts also select their own block size.
@@ -4978,6 +4991,10 @@ class VLLMMultiModel(VLLMModel, ChatModelMixin):
                 )
 
     def load(self):
+        if self.model_family.has_architecture("GlmLoopForConditionalGeneration"):
+            error = _glm54_runtime_error()
+            if error:
+                raise ValueError(error)
         if self.model_family.has_architecture("KimiK31ForConditionalGeneration"):
             # A reused virtualenv can differ from the version declared by the family.
             with dependency_import_guard("vllm"):
@@ -5032,6 +5049,12 @@ class VLLMMultiModel(VLLMModel, ChatModelMixin):
                 if "4" not in quantization:
                     return False, "gptq quantization must be 4 bit for vLLM <0.3.3"
         supported_architectures = list(VLLM_SUPPORTED_MULTI_MODEL_LIST)
+        if llm_family.has_architecture("GlmLoopForConditionalGeneration"):
+            if not _virtual_env_allows_missing_vllm():
+                error = _glm54_runtime_error()
+                if error:
+                    return False, error
+            supported_architectures.append("GlmLoopForConditionalGeneration")
         if llm_family.has_architecture(QWEN4_MOE_ARCHITECTURE):
             if _virtual_env_allows_missing_vllm():
                 if not cls._has_cuda_device():
@@ -5431,6 +5454,8 @@ class VLLMMultiModel(VLLMModel, ChatModelMixin):
                         )
                         or {}
                     )
+                    if model_family == "glm-5.4":
+                        generate_config["chat_template_kwargs"] = chat_template_kwargs
                     # V4.1 lets effort="none" override both thinking flags.
                     if (
                         is_deepseek_v41

@@ -201,6 +201,7 @@ SGLANG_SUPPORTED_CHAT_MODELS = [
     MINICPM5_MOE_ARCHITECTURE,
 ]
 SGLANG_SUPPORTED_VISION_MODEL_LIST = [
+    "GlmLoopForConditionalGeneration",
     "KimiK31ForConditionalGeneration",
     QWEN4_MOE_ARCHITECTURE,
     "Qwen4ExpForConditionalGeneration",
@@ -244,6 +245,18 @@ def _image_data_url(path: str) -> str:
     mime = mimetypes.guess_type(path)[0] or "image/png"
     with open(path, "rb") as stream:
         return f"data:{mime};base64," + base64.b64encode(stream.read()).decode()
+
+
+def _glm54_runtime_error() -> Optional[str]:
+    # Day-zero images can carry a version older than the public release.
+    try:
+        from sglang.srt.models.registry import ModelRegistry
+
+        if "GlmLoopForConditionalGeneration" in ModelRegistry.get_supported_archs():
+            return None
+    except (ImportError, OSError, AttributeError):
+        pass
+    return "GLM-5.4 requires a SGLang build with GlmLoopForConditionalGeneration"
 
 
 def _qwen4_runtime_error() -> Optional[str]:
@@ -2108,6 +2121,10 @@ class SGLANGVisionModel(SGLANGModel):
                 )
 
     def load(self):
+        if self.model_family.has_architecture("GlmLoopForConditionalGeneration"):
+            error = _glm54_runtime_error()
+            if error:
+                raise ValueError(error)
         # Reused virtual environments may satisfy the shared SGLang requirement only.
         error = _kimi_k31_runtime_error(self.model_family)
         if error:
@@ -2194,6 +2211,11 @@ class SGLANGVisionModel(SGLANGModel):
             return False, "SGLang vision engine requires CUDA GPUs"
         if not cls._is_linux():
             return False, "SGLang vision engine is only supported on Linux"
+        if llm_family.has_architecture("GlmLoopForConditionalGeneration"):
+            if not _virtual_env_allows_missing_sglang():
+                error = _glm54_runtime_error()
+                if error:
+                    return False, error
         if llm_family.has_architecture(QWEN4_MOE_ARCHITECTURE):
             error = _qwen4_runtime_error()
             if error:

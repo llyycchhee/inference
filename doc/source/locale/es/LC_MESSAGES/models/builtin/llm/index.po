@@ -870,3 +870,15 @@ msgstr ""
 "Kimi K3.1 Pro es un modelo multimodal de mezcla de expertos obtenido mediante"
 " el entrenamiento posterior de Kimi K3. Su ventana de contexto admite un "
 "millón de tokens."
+
+#: doc/source/models/builtin/llm/index.rst
+msgid ":ref:`glm-5.4 <models_llm_glm-5.4>`"
+msgstr ":ref:`glm-5.4 <models_llm_glm-5.4>`"
+
+#: doc/source/models/builtin/llm/index.rst
+msgid "GLM-5.4 is a multimodal Loop Transformer for reasoning, coding and agentic tasks."
+msgstr ""
+
+#: doc/source/models/builtin/llm/index.rst
+msgid "chat, vision, tools, reasoning"
+msgstr ""
